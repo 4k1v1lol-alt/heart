@@ -171,7 +171,7 @@ def make_bot(cfg):
 
 import webview
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 DEFAULT_REPO = "4k1v1lol-alt/heart"  # "owner/name" of the GitHub repo that publishes releases; also editable in Settings
 
 
@@ -308,9 +308,12 @@ class Api:
         pid, exe = os.getpid(), os.path.join(HOME, os.path.basename(sys.executable))
         bat = os.path.join(tmp, "update.bat")
         # wait for this app to exit, copy the new files over it (lyly.json and scripts are not in the zip, so they survive), relaunch
-        open(bat, "w").write(f'@echo off\r\n:w\r\ntasklist /FI "PID eq {pid}" | find "{pid}" >nul && (timeout /t 1 >nul & goto w)\r\n'
-                             f'robocopy "{new}" "{HOME}" /E /NFL /NDL /NJH /NJS >nul\r\nstart "" "{exe}"\r\n')
-        subprocess.Popen(["cmd", "/c", bat], creationflags=0x08000008, close_fds=True)  # no console window + detached
+        # note: no `timeout` (needs a console) and text mode (adds the CRs itself), both broke the first version of this script
+        lines = ["@echo off", ":w", f'tasklist /FI "PID eq {pid}" /NH | find "{pid}" >nul',
+                 "if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto w)",
+                 f'robocopy "{new}" "{HOME}" /E /NFL /NDL /NJH /NJS >nul', f'start "" "{exe}"']
+        open(bat, "w").write("\n".join(lines) + "\n")
+        subprocess.Popen(["cmd", "/c", bat], creationflags=0x08000000, close_fds=True)  # CREATE_NO_WINDOW (can't be combined with DETACHED_PROCESS)
         self._window.destroy()
         return {}
 
