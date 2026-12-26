@@ -31,33 +31,39 @@ def make_bot(cfg):
     async def run_sniper():
         names = snipe_candidates()
         if not names:
-            log("[snipe] no patterns or words picked in Settings")
+            logq.put(("snipe_status", "No patterns or words picked in Settings"))
             cfg["usersniper"] = False
+            logq.put(("toggleoff", "usersniper"))
             return
         if not cfg.get("password"):
-            log("[snipe] add your account password in Settings first (needed to change the username)")
+            logq.put(("snipe_status", "Add your account password in Settings first"))
             cfg["usersniper"] = False
+            logq.put(("toggleoff", "usersniper"))
             return
         for name in names:
             if not cfg.get("usersniper"):
                 return
+            logq.put(("snipe_status", f"Checking '{name}'…"))
             try:
                 taken = await bot.check_pomelo_username(name)
             except discord.HTTPException as e:
+                logq.put(("snipe_status", "Rate limited, waiting…" if e.status == 429 else f"'{name}' — check failed"))
                 await asyncio.sleep(20 if e.status == 429 else 2)  # shortcut: fixed backoff, no adaptive rate limiting
                 continue
             if not taken:
+                logq.put(("snipe_status", f"'{name}' is free — claiming…"))
                 try:
                     await bot.user.edit(username=name, password=cfg["password"])
                     logq.put(("snipe", f"Claimed username: {name}"))
                 except Exception as e:
-                    log(f"[snipe] found '{name}' but could not claim it: {e}")
+                    logq.put(("snipe_status", f"'{name}' was free but could not be claimed: {e}"))
                     continue
                 cfg["usersniper"] = False
                 logq.put(("toggleoff", "usersniper"))
                 return
+            logq.put(("snipe_status", f"'{name}' is taken"))
             await asyncio.sleep(1.2)  # shortcut: fixed delay to stay under Discord's rate limit, not measured against it
-        log("[snipe] checked every option, nothing was free")
+        logq.put(("snipe_status", "Checked every option, nothing was free"))
         cfg["usersniper"] = False
         logq.put(("toggleoff", "usersniper"))
 
@@ -248,7 +254,7 @@ def make_bot(cfg):
 
 import webview
 
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 DEFAULT_REPO = "4k1v1lol-alt/heart"  # "owner/name" of the GitHub repo that publishes releases; also editable in Settings
 
 
@@ -288,6 +294,8 @@ class Api:
                 out.append({"t": "notify", "text": it[2], "kind": "gift", "code": it[1]})
             elif isinstance(it, tuple) and it[0] == "snipe":
                 out.append({"t": "notify", "text": it[1], "kind": "name"})
+            elif isinstance(it, tuple) and it[0] == "snipe_status":
+                out.append({"t": "snipe_status", "text": it[1]})
             elif isinstance(it, tuple) and it[0] == "toggleoff":
                 out.append({"t": "toggleoff", "key": it[1]})
             elif isinstance(it, tuple):

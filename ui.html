@@ -317,6 +317,19 @@ function notify(text,kind="info",code){
   if(code){const b=d.querySelector(".btn");b.onclick=()=>{b.disabled=true;b.textContent="Claiming…";api("action","claim",{code}).then(r=>{b.textContent=r&&r.error?"Failed":"Claimed";if(r&&r.error)toast(r.error)})}}
   l.prepend(d);while(l.children.length>30)l.lastChild.remove()}
 $("clear").onclick=()=>{const l=$("list");[...l.children].forEach((c,i)=>setTimeout(()=>{c.classList.add("out");setTimeout(()=>c.remove(),350)},i*50));setTimeout(()=>{if(!l.children.length)l.innerHTML='<div class="empty">Nothing yet</div>'},300+l.children.length*50)};
+// live "what it's doing right now" card for the username sniper; updated in place instead of spamming new cards
+function snipeStatus(text){
+  let d=document.getElementById("snipecard");
+  if(!d){
+    const l=$("list");const em=l.querySelector(".empty");if(em)em.remove();
+    d=document.createElement("div");d.id="snipecard";d.className="nt";
+    d.innerHTML=`<div class="t"><div class="ic name">${ICON.name}</div><p></p></div><footer><div><b class="ag">just now</b><small>Username sniper</small></div></footer>`;
+    l.prepend(d);
+  } else if(d!==d.parentElement.firstChild){
+    d.parentElement.prepend(d);
+  }
+  d.dataset.ts=Date.now();d.querySelector(".ag").textContent="just now";
+  d.querySelector("p").textContent=text;}
 setInterval(()=>{document.querySelectorAll(".nt").forEach(n=>n.querySelector(".ag").textContent=ago(+n.dataset.ts));
   if(t0){const s=Math.floor((Date.now()-t0)/1000);$("up").textContent=[s/3600|0,s%3600/60|0,s%60].map(x=>String(x).padStart(2,"0")).join(":")}},1000);
 // events from python
@@ -327,6 +340,7 @@ function handle(e){
     if(e.avatar){$("avimg").classList.remove("logo");$("avimg").style.backgroundImage=`url(${e.avatar})`}
     count($("ns"),e.servers);count($("nf"),e.friends);ring("rs",e.servers,100);ring("rf",e.friends,1000)}
   else if(e.t==="stopped")setConn(false)
+  else if(e.t==="snipe_status")snipeStatus(e.text)
   else if(e.t==="toggleoff"){const m={giveaway:"sg",logger:"sl",gifts:"sn",usersniper:"su"}[e.key];if(m){$(m).classList.remove("on");cfg[e.key]=false}}}
 function poll(){api("poll").then(r=>{(r||[]).forEach(handle)})}
 function boot(info){
