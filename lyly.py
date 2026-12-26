@@ -29,47 +29,50 @@ def make_bot(cfg):
         return names
 
     async def run_sniper():
-        names = snipe_candidates()
-        if not names:
-            logq.put(("snipe_status", "No patterns or words picked in Settings"))
-            cfg["usersniper"] = False
-            logq.put(("toggleoff", "usersniper"))
-            return
-        if not cfg.get("password"):
-            logq.put(("snipe_status", "Add your account password in Settings first"))
-            cfg["usersniper"] = False
-            logq.put(("toggleoff", "usersniper"))
-            return
-        for name in names:
-            if not cfg.get("usersniper"):
+        # wrapped in one big try/except: this task is never awaited, so without this an
+        # unexpected error (anything beyond plain HTTPException) would die silently and
+        # leave the toggle stuck on with nothing ever showing in the notification list
+        try:
+            names = snipe_candidates()  # shortcut: builds the whole list on the event loop; fine unless every pattern is ticked at once
+            if not names:
+                logq.put(("snipe_status", "No patterns or words picked in Settings — check a box or add a word, then Save"))
                 return
-            logq.put(("snipe_status", f"Checking '{name}'…"))
-            try:
-                taken = await bot.check_pomelo_username(name)
-            except discord.HTTPException as e:
-                logq.put(("snipe_status", "Rate limited, waiting…" if e.status == 429 else f"'{name}' — check failed"))
-                await asyncio.sleep(20 if e.status == 429 else 2)  # shortcut: fixed backoff, no adaptive rate limiting
-                continue
-            if not taken:
-                logq.put(("snipe_status", f"'{name}' is free — claiming…"))
+            if not cfg.get("password"):
+                logq.put(("snipe_status", "Add your account password in Settings first, then Save"))
+                return
+            for name in names:
+                if not cfg.get("usersniper"):
+                    return
+                logq.put(("snipe_status", f"Checking '{name}'…"))
                 try:
-                    await bot.user.edit(username=name, password=cfg["password"])
-                    logq.put(("snipe", f"Claimed username: {name}"))
-                except Exception as e:
-                    logq.put(("snipe_status", f"'{name}' was free but could not be claimed: {e}"))
+                    taken = await bot.check_pomelo_username(name)
+                except discord.HTTPException as e:
+                    logq.put(("snipe_status", "Rate limited, waiting…" if e.status == 429 else f"'{name}' — check failed: {e}"))
+                    await asyncio.sleep(20 if e.status == 429 else 2)  # shortcut: fixed backoff, no adaptive rate limiting
                     continue
-                cfg["usersniper"] = False
-                logq.put(("toggleoff", "usersniper"))
-                return
-            logq.put(("snipe_status", f"'{name}' is taken"))
-            await asyncio.sleep(1.2)  # shortcut: fixed delay to stay under Discord's rate limit, not measured against it
-        logq.put(("snipe_status", "Checked every option, nothing was free"))
-        cfg["usersniper"] = False
-        logq.put(("toggleoff", "usersniper"))
+                if not taken:
+                    logq.put(("snipe_status", f"'{name}' is free — claiming…"))
+                    try:
+                        await bot.user.edit(username=name, password=cfg["password"])
+                        logq.put(("snipe", f"Claimed username: {name}"))
+                    except Exception as e:
+                        logq.put(("snipe_status", f"'{name}' was free but could not be claimed: {e}"))
+                        continue
+                    return
+                logq.put(("snipe_status", f"'{name}' is taken"))
+                await asyncio.sleep(1.2)  # shortcut: fixed delay to stay under Discord's rate limit, not measured against it
+            logq.put(("snipe_status", "Checked every option, nothing was free"))
+        except Exception as e:
+            logq.put(("snipe_status", f"Sniper stopped: {e}"))
+        finally:
+            cfg["usersniper"] = False
+            logq.put(("toggleoff", "usersniper"))
 
     async def sniper_watch():
         while True:
             await asyncio.sleep(1)
+            if state["snipe_task"] and state["snipe_task"].done():
+                state["snipe_task"] = None  # the task finished (or crashed) on its own; let it be restarted
             if cfg.get("usersniper") and not state["snipe_task"]:
                 state["snipe_task"] = asyncio.ensure_future(run_sniper())
             elif not cfg.get("usersniper") and state["snipe_task"]:
@@ -85,6 +88,11 @@ def make_bot(cfg):
     @bot.listen("on_command")
     async def count(ctx):
         logq.put(("cmd",))
+
+    @bot.event
+    async def on_command_error(ctx, error):
+        # the packaged app has no console (--noconsole), so without this a command error vanishes with nothing shown anywhere
+        log(f"[ALERT] .{ctx.command} failed: {error}")
 
     # actions are shared by prefix commands and the menu; each returns a status string
     afk = {"on": None}
@@ -254,7 +262,7 @@ def make_bot(cfg):
 
 import webview
 
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 DEFAULT_REPO = "4k1v1lol-alt/heart"  # "owner/name" of the GitHub repo that publishes releases; also editable in Settings
 
 
