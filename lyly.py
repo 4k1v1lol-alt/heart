@@ -101,7 +101,12 @@ def make_bot(cfg):
                 await asyncio.sleep(1)
         return f"cloned into {new.name}"
 
-    bot.actions = {"ping": a_ping, "purge": a_purge, "afk": a_afk, "animate": a_animate, "backup": a_backup, "clone": a_clone}
+    async def a_claim(code):
+        gift = await bot.fetch_gift(code)
+        await gift.redeem()
+        return f"claimed {code}"
+
+    bot.actions = {"ping": a_ping, "purge": a_purge, "afk": a_afk, "animate": a_animate, "backup": a_backup, "clone": a_clone, "claim": a_claim}
 
     async def reply(ctx, text):
         await ctx.message.edit(content=text)
@@ -152,12 +157,13 @@ def make_bot(cfg):
                 seen_gifts.add(code)
                 try:
                     gift = await bot.fetch_gift(code)
-                    await gift.redeem(channel=m.channel)
-                    log(f"[gift] claimed {code} from {m.author} in {m.guild or 'DM'}")
+                    if gift.is_claimed() or gift.is_expired():
+                        continue
+                    logq.put(("gift", code, f"Gift available from {m.author} in {m.guild or 'DM'}"))
                 except discord.NotFound:
                     pass  # fake or already-used code, normal and very common
                 except Exception as e:
-                    log(f"[gift] {code} failed: {e}")
+                    log(f"[gift] {code} check failed: {e}")
         if any(k in text for k in keywords):
             log(f"[ALERT] {m.author} in {m.guild or 'DM'}: {m.content[:100]}")
 
@@ -186,7 +192,7 @@ def make_bot(cfg):
 
 import webview
 
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 DEFAULT_REPO = "4k1v1lol-alt/heart"  # "owner/name" of the GitHub repo that publishes releases; also editable in Settings
 
 
@@ -221,10 +227,12 @@ class Api:
             it = logq.get()
             if isinstance(it, tuple) and it[0] == "ready":
                 out.append({"t": "ready", "name": it[1], "id": str(it[2]), "servers": it[3], "friends": it[4], "avatar": it[5]})
+            elif isinstance(it, tuple) and it[0] == "gift":
+                out.append({"t": "notify", "text": it[2], "kind": "gift", "code": it[1]})
             elif isinstance(it, tuple):
                 out.append({"t": "cmd"})
             else:
-                kind = "warn" if "[ALERT]" in it else "ok" if "[giveaway]" in it or "[gift]" in it else "del" if "[deleted]" in it else "info"
+                kind = "warn" if "[ALERT]" in it else "ok" if "[giveaway]" in it else "del" if "[deleted]" in it else "info"
                 out.append({"t": "notify", "text": it, "kind": kind})
         return out
 
