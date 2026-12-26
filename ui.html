@@ -87,7 +87,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,#9c9c9c);-webkit-b
 .stats{display:flex;padding:12px 22px;gap:28px}
 .stat small{color:var(--dim);font-size:11px}
 .stat b{display:block;font-size:20px;margin-top:3px;font-variant-numeric:tabular-nums}
-.tog{display:flex;align-items:center;justify-content:space-between;padding:11px 22px}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:9px 22px}
 .tog+.tog{border-top:1px solid var(--line)}
 .tog span{color:#d6d6d6}
 .sw{position:relative;width:48px;height:26px;border-radius:13px;background:rgba(255,255,255,.1);cursor:pointer;transition:.3s;box-shadow:inset 0 0 0 1px var(--line)}
@@ -188,6 +188,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,#9c9c9c);-webkit-b
      <div class="card">
       <div class="tog"><span>Giveaway joiner</span><div class="sw" id="sg"></div></div>
       <div class="tog"><span>Deleted message logger</span><div class="sw" id="sl"></div></div>
+      <div class="tog"><span>Nitro gift sniper</span><div class="sw" id="sn"></div></div>
      </div>
     </div>
     <div class="card nc">
@@ -238,7 +239,7 @@ const ICON={info:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" st
  ok:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
  warn:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>',
  del:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'};
-const LABEL={info:"&lt;3",ok:"Giveaway",warn:"Alert",del:"Logger"};
+const LABEL={info:"&lt;3",ok:"Joiner",warn:"Alert",del:"Logger"};
 const cur=()=>({token:$("token").value.trim(),prefix:$("prefix").value.trim()||".",keywords:$("keywords").value.trim(),repo:$("repo").value.trim()});
 // nav
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.p));
@@ -269,7 +270,7 @@ function ring(id,v,max){$(id).style.strokeDashoffset=251.3*(1-Math.min(v/max,1))
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
 // toggles
 function sw(id,key){const e=$(id);e.onclick=()=>{e.classList.toggle("on");cfg[key]=e.classList.contains("on");api("set_toggle",key,cfg[key])}}
-sw("sg","giveaway");sw("sl","logger");
+sw("sg","giveaway");sw("sl","logger");sw("sn","gifts");
 $("eye").onclick=()=>{const i=$("token");i.type=i.type==="password"?"text":"password"};
 $("save").onclick=()=>{cfg.prefix=$("prefix").value.trim()||".";prefixes();api("save",cur()).then(()=>toast("Settings saved (prefix applies on next Connect)"))};
 $("conn").onclick=()=>{
@@ -301,7 +302,7 @@ function handle(e){
 function poll(){api("poll").then(r=>{(r||[]).forEach(handle)})}
 function boot(info){
   cfg=info.cfg;$("token").value=cfg.token||"";$("prefix").value=cfg.prefix||".";$("keywords").value=cfg.keywords||"";
-  $("repo").value=cfg.repo||"";$("uver").textContent="v"+info.version;$("sg").classList.toggle("on",!!cfg.giveaway);$("sl").classList.toggle("on",!!cfg.logger);$("ver").textContent=info.version;
+  $("repo").value=cfg.repo||"";$("uver").textContent="v"+info.version;$("sg").classList.toggle("on",!!cfg.giveaway);$("sl").classList.toggle("on",!!cfg.logger);$("sn").classList.toggle("on",!!cfg.gifts);$("ver").textContent=info.version;
   prefixes();
   notify("Welcome to <3. Add your token in Settings, then press Connect.","info");setInterval(poll,300)}
 if(demo){boot({cfg:{giveaway:true,logger:true,prefix:"."},version:"1.0.0",commands:[["help","Show commands"],["ping","Latency"],["purge N","Delete your last N messages"]]});

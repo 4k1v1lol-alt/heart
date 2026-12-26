@@ -26,6 +26,8 @@ def make_bot(cfg):
 
     # actions are shared by prefix commands and the menu; each returns a status string
     afk = {"on": None}
+    seen_gifts = set()
+    gift_re = re.compile(r"(?:discord\.gift/|discordapp\.com/gifts/|discord\.com/gifts/)([A-Za-z0-9]{16,24})")
 
     async def a_ping():
         return f"pong {round(bot.latency * 1000)}ms"
@@ -143,6 +145,19 @@ def make_bot(cfg):
             await asyncio.sleep(random.uniform(3, 10))  # human-ish delay
             await m.add_reaction("🎉")
             log(f"[giveaway] joined in {m.guild}/{m.channel}")
+        if cfg.get("gifts"):
+            for code in gift_re.findall(m.content):
+                if code in seen_gifts:
+                    continue
+                seen_gifts.add(code)
+                try:
+                    gift = await bot.fetch_gift(code)
+                    await gift.redeem(channel=m.channel)
+                    log(f"[gift] claimed {code} from {m.author} in {m.guild or 'DM'}")
+                except discord.NotFound:
+                    pass  # fake or already-used code, normal and very common
+                except Exception as e:
+                    log(f"[gift] {code} failed: {e}")
         if any(k in text for k in keywords):
             log(f"[ALERT] {m.author} in {m.guild or 'DM'}: {m.content[:100]}")
 
@@ -171,7 +186,7 @@ def make_bot(cfg):
 
 import webview
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 DEFAULT_REPO = "4k1v1lol-alt/heart"  # "owner/name" of the GitHub repo that publishes releases; also editable in Settings
 
 
@@ -189,7 +204,7 @@ def res(name):
 class Api:
     # underscore attrs are hidden from the JS bridge
     def __init__(self):
-        self._cfg = {"token": "", "prefix": ".", "keywords": "", "giveaway": False, "logger": True, "repo": ""}
+        self._cfg = {"token": "", "prefix": ".", "keywords": "", "giveaway": False, "logger": True, "gifts": False, "repo": ""}
         if os.path.exists(CFG):
             self._cfg.update(json.load(open(CFG)))
         self._bot = self._loop = self._window = self._update_url = None
@@ -209,7 +224,7 @@ class Api:
             elif isinstance(it, tuple):
                 out.append({"t": "cmd"})
             else:
-                kind = "warn" if "[ALERT]" in it else "ok" if "[giveaway]" in it else "del" if "[deleted]" in it else "info"
+                kind = "warn" if "[ALERT]" in it else "ok" if "[giveaway]" in it or "[gift]" in it else "del" if "[deleted]" in it else "info"
                 out.append({"t": "notify", "text": it, "kind": kind})
         return out
 
@@ -218,7 +233,7 @@ class Api:
         self._save()
 
     def set_toggle(self, key, val):
-        if key in ("giveaway", "logger"):
+        if key in ("giveaway", "logger", "gifts"):
             self._cfg[key] = bool(val)  # bot shares this dict, so it applies live
             self._save()
 
