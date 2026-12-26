@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>&lt;3</title>
+<style>
+:root{--fg:#f4f4f4;--dim:#8b8b8b;--line:rgba(255,255,255,.08);--glass:rgba(255,255,255,.045);--glass2:rgba(255,255,255,.07)}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#050505;color:var(--fg);font:14px "Segoe UI",system-ui,sans-serif}
+body{position:relative;border:1px solid rgba(255,255,255,.12)}
+/* ambient background: soft drifting light + faint diagonal beams like the reference */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(1200px 700px at 20% -10%,#1c1c1c,transparent 60%),radial-gradient(900px 600px at 100% 110%,#161616,transparent 60%),#050505}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;background:#fff;mix-blend-mode:soft-light;animation:drift 18s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:420px;height:420px;left:-80px;top:60px;opacity:.10}
+.bg i:nth-child(2){width:520px;height:520px;right:-120px;bottom:-140px;opacity:.09;animation-delay:-6s;animation-duration:24s}
+.bg i:nth-child(3){width:300px;height:300px;left:45%;top:-120px;opacity:.07;animation-delay:-11s}
+.bg b{position:absolute;width:140%;height:90px;left:-20%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.035),transparent);transform:rotate(-24deg)}
+.bg b:nth-of-type(1){top:35%}.bg b:nth-of-type(2){top:62%;height:150px;opacity:.7}
+@keyframes drift{to{transform:translate(70px,50px) scale(1.15)}}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+/* title bar */
+.top{height:48px;display:flex;align-items:center;flex:none}
+.drag{flex:1;height:100%;display:flex;align-items:center;gap:10px;padding-left:16px}
+.drag img{width:28px;height:28px;filter:drop-shadow(0 0 8px rgba(255,255,255,.25))}
+.drag span{font-size:15px;letter-spacing:.3px}
+.pill{position:absolute;left:50%;top:10px;transform:translateX(-50%);height:26px;padding:0 14px;border-radius:14px;background:rgba(0,0,0,.55);border:1px solid var(--line);display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.pill u{width:7px;height:7px;border-radius:50%;background:#555;transition:.4s}
+.pill.on u{background:#fff;box-shadow:0 0 10px #fff}
+.pill.on{color:var(--fg)}
+.wc{display:flex;height:100%}
+.wc button{width:46px;border:0;background:none;color:var(--dim);cursor:pointer;display:grid;place-items:center;transition:.2s}
+.wc button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.wc button.x:hover{background:#d9d9d9;color:#000}
+svg{display:block}
+.body{flex:1;display:flex;min-height:0;padding:0 22px 22px 12px;gap:14px}
+/* sidebar */
+nav{width:62px;flex:none;display:flex;flex-direction:column;gap:6px;padding:8px 0}
+nav button{position:relative;width:48px;height:48px;margin:0 auto;border:0;border-radius:14px;background:none;color:var(--dim);cursor:pointer;display:grid;place-items:center;transition:.25s}
+nav button:hover{color:#fff;background:var(--glass)}
+nav button.on{color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04));box-shadow:0 0 22px rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.12)}
+nav button.on::before{content:"";position:absolute;left:-12px;top:14px;width:3px;height:20px;border-radius:3px;background:#fff;box-shadow:0 0 12px #fff}
+nav button svg{transition:transform .25s}nav button:hover svg{transform:scale(1.12)}
+main{flex:1;position:relative;min-width:0}
+.page{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateY(14px) scale(.99);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding:2px 6px 8px 2px}
+.page.on{opacity:1;pointer-events:auto;transform:none}
+h1{font-size:25px;font-weight:700;margin:0 0 12px;letter-spacing:.2px}
+h1 em{font-style:normal;background:linear-gradient(90deg,#fff,#9c9c9c);-webkit-background-clip:text;color:transparent}
+.wave{display:inline-block;transform-origin:70% 70%;animation:wave 2.4s infinite}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(22px);box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);transition:transform .3s,border-color .3s,box-shadow .3s}
+.card.hv:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 30px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.09)}
+.grid{display:grid;grid-template-columns:1.32fr 1fr;gap:16px;height:100%}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+/* profile */
+.prof{padding:18px 22px}
+.row{display:flex;align-items:center;gap:18px}
+.avatar{position:relative;width:92px;height:92px;flex:none}
+.avatar::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,#fff,#4a4a4a,#fff,#4a4a4a,#fff);animation:spin 5s linear infinite;filter:blur(1px);opacity:.9}
+.avatar::after{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 28px rgba(255,255,255,.35)}
+.avatar div{position:absolute;inset:0;border-radius:50%;background:#0b0b0b center/cover;display:grid;place-items:center;z-index:1;border:3px solid #0b0b0b;font:44px "Ink Free","Segoe Script",cursive;overflow:hidden}
+#avimg.logo{background-image:url(lyly.png);background-size:62%;background-repeat:no-repeat;background-position:center}
+.avatar .dot{position:absolute;right:2px;bottom:2px;width:20px;height:20px;border-radius:50%;background:#555;border:3px solid #0b0b0b;z-index:2;inset:auto 2px 2px auto;transition:.4s}
+.avatar.on .dot{background:#fff;box-shadow:0 0 12px #fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.who{flex:1;min-width:0}
+.who h2{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who p{color:var(--dim);font-size:13px;margin-top:3px}
+.btns{display:flex;flex-direction:column;gap:9px;width:150px}
+.btn{position:relative;overflow:hidden;border:0;border-radius:12px;padding:11px 16px;font:600 13px "Segoe UI";cursor:pointer;transition:transform .2s,box-shadow .3s,background .3s;color:#000;background:linear-gradient(135deg,#fff,#b9b9b9);box-shadow:0 6px 22px rgba(255,255,255,.18)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,255,255,.3)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{color:var(--fg);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.ghost:hover{background:rgba(255,255,255,.11);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 8px 24px rgba(0,0,0,.4)}
+.btn.live{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 0 22px rgba(255,255,255,.12)}
+.ripple{position:absolute;border-radius:50%;background:rgba(0,0,0,.25);transform:scale(0);animation:rip .6s ease-out;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.sep{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:14px 0 14px}
+.meta{display:flex;align-items:center;justify-content:space-between}
+.meta small{display:block;color:var(--dim);font-size:11px;font-style:italic;margin-bottom:3px}
+.meta .id{font-size:13px;letter-spacing:.3px}
+.rings{display:flex;gap:18px}
+.ring{position:relative;width:96px;text-align:center}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.ring .tr{stroke:rgba(255,255,255,.1)}
+.ring .pr{stroke:url(#g);stroke-dasharray:251.3;stroke-dashoffset:251.3;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 5px rgba(255,255,255,.55))}
+.ring .n{position:absolute;top:27px;left:0;right:0;font-size:19px;font-weight:700;line-height:1}
+.ring .n s{display:block;text-decoration:none;font-size:10px;font-weight:400;color:var(--dim);margin-top:3px}
+.ring label{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);padding:3px 10px;border-radius:10px;background:#1b1b1b;border:1px solid var(--line);font-size:10px;font-weight:700;letter-spacing:.8px;color:#cfcfcf}
+.stats{display:flex;padding:12px 22px;gap:28px}
+.stat small{color:var(--dim);font-size:11px}
+.stat b{display:block;font-size:20px;margin-top:3px;font-variant-numeric:tabular-nums}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:11px 22px}
+.tog+.tog{border-top:1px solid var(--line)}
+.tog span{color:#d6d6d6}
+.sw{position:relative;width:48px;height:26px;border-radius:13px;background:rgba(255,255,255,.1);cursor:pointer;transition:.3s;box-shadow:inset 0 0 0 1px var(--line)}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#8d8d8d;transition:.35s cubic-bezier(.3,1.5,.5,1)}
+.sw.on{background:linear-gradient(135deg,#fff,#a8a8a8);box-shadow:0 0 18px rgba(255,255,255,.3)}
+.sw.on::after{left:25px;background:#0a0a0a}
+/* notification center */
+.nc{display:flex;flex-direction:column;min-height:0;height:100%}
+.nc header{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;font-weight:700;font-size:16px;position:relative;border-bottom:1px solid var(--line);flex:none}
+.sweep{position:absolute;right:14px;top:10px;width:38px;height:38px;border-radius:11px;border:0;background:rgba(255,255,255,.08);color:#ddd;cursor:pointer;display:grid;place-items:center;transition:.25s}
+.sweep:hover{background:rgba(255,255,255,.16);color:#fff;transform:rotate(-12deg) scale(1.06)}
+.list{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;-webkit-mask-image:linear-gradient(#000 85%,transparent)}
+.nt{flex:none;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:16px;overflow:hidden;animation:in .55s cubic-bezier(.2,.9,.25,1.1);transition:transform .25s,border-color .25s}
+.nt:hover{transform:translateX(-3px);border-color:rgba(255,255,255,.18)}
+.nt.out{animation:out .35s forwards}
+@keyframes in{from{opacity:0;transform:translateX(60px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:translateX(60px)}}
+.nt .t{display:flex;gap:14px;align-items:center;padding:14px}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;font-weight:800}
+.ic.info{background:linear-gradient(145deg,#fff,#bdbdbd);color:#000;box-shadow:0 0 16px rgba(255,255,255,.3)}
+.ic.ok{background:linear-gradient(145deg,#d8d8d8,#8e8e8e);color:#000;box-shadow:0 0 16px rgba(255,255,255,.15)}
+.ic.warn{background:#121212;color:#fff;box-shadow:inset 0 0 0 1.5px #fff,0 0 18px rgba(255,255,255,.25)}
+.ic.del{background:linear-gradient(145deg,#6b6b6b,#303030);color:#fff}
+.nt p{font-style:italic;color:#e6e6e6;line-height:1.35;word-break:break-word;font-size:13px}
+.nt footer{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-top:1px solid var(--line);background:rgba(0,0,0,.18)}
+.nt footer b{display:block;font-size:11px}.nt footer small{color:var(--dim);font-size:10.5px}
+.cp{width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--dim);cursor:pointer;display:grid;place-items:center;transition:.2s}
+.cp:hover{background:rgba(255,255,255,.1);color:#fff}
+.empty{margin:auto;color:var(--dim);font-style:italic}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-bottom:6px}
+.act{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.ah{display:flex;justify-content:space-between;align-items:center}.ah b{font-size:15px}
+.ah code{font:12px Consolas,monospace;color:#cfcfcf;background:rgba(255,255,255,.07);padding:3px 8px;border-radius:8px}
+.act p{color:var(--dim);font-size:12.5px;margin-top:-4px}
+.act select,.act input{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font:13px "Segoe UI";outline:0;color-scheme:dark;transition:.25s;user-select:text;-webkit-user-select:text}
+.act select:focus,.act input:focus{border-color:rgba(255,255,255,.45);box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+.ar{display:flex;gap:8px;margin-top:auto;padding-top:2px}
+.btn.sm{padding:8px 18px;font-size:12px}
+/* simple pages */
+.sec{padding:22px;max-width:640px}
+.f{margin-bottom:16px}
+.f label{display:block;color:var(--dim);font-size:11px;margin-bottom:6px;letter-spacing:.4px}
+.in{position:relative}
+.in input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font:14px "Segoe UI";outline:0;transition:.25s;user-select:text;-webkit-user-select:text}
+.in input:focus{border-color:rgba(255,255,255,.45);box-shadow:0 0 0 4px rgba(255,255,255,.06),0 0 24px rgba(255,255,255,.08)}
+.eye{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;background:none;color:var(--dim);cursor:pointer;border-radius:8px;display:grid;place-items:center}
+.eye:hover{color:#fff;background:rgba(255,255,255,.08)}
+.cmd{display:flex;gap:18px;padding:13px 22px;transition:.25s;border-radius:14px}
+.cmd:hover{background:rgba(255,255,255,.05);transform:translateX(4px)}
+.cmd b{width:170px;flex:none;font-family:Consolas,monospace;font-size:13px}
+.cmd span{color:var(--dim)}
+.note{color:var(--dim);line-height:1.6;margin-bottom:18px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,40px);opacity:0;padding:11px 20px;border-radius:14px;background:rgba(20,20,20,.9);border:1px solid rgba(255,255,255,.18);box-shadow:0 0 30px rgba(255,255,255,.1);backdrop-filter:blur(14px);transition:.45s cubic-bezier(.2,.9,.3,1.2);z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:3px}
+</style></head><body>
+<div class="bg"><i></i><i></i><i></i><b></b><b></b></div>
+<div class="app">
+ <div class="top">
+  <div class="drag pywebview-drag-region"><img src="lyly.png"><span>&lt;3</span></div>
+  <div class="pill" id="pill"><u></u><span id="pillt">Offline</span></div>
+  <div class="wc">
+   <button onclick="api('minimize')"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 6h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+   <button class="x" onclick="api('close')"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+ </div>
+ <div class="body">
+  <nav id="nav">
+   <button data-p="home" class="on" title="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="14" y="13" width="7" height="8" rx="2"/></svg></button>
+   <button data-p="commands" title="Commands"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+   <button data-p="scripts" title="Scripts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></button>
+   <button data-p="settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </nav>
+  <main>
+   <section class="page on" id="home"><div class="grid">
+    <div class="col">
+     <h1>Hello, <em id="hname">lie</em> <span class="wave">👋</span></h1>
+     <div class="card prof hv">
+      <div class="row">
+       <div class="avatar" id="av"><div id="avimg" class="logo"></div><span class="dot"></span></div>
+       <div class="who"><h2 id="name">Not connected</h2><p id="tag">connect to see your account</p></div>
+       <div class="btns"><button class="btn" id="conn">Connect</button><button class="btn ghost" id="toset">Settings</button></div>
+      </div>
+      <div class="sep"></div>
+      <div class="meta">
+       <div><small>User ID</small><div class="id" id="uid">—</div><small style="margin-top:12px">Status</small><div class="id" id="stat">Offline</div></div>
+       <div class="rings">
+        <div class="ring"><svg viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient></defs><circle class="tr" cx="48" cy="48" r="40"/><circle class="pr" id="rs" cx="48" cy="48" r="40"/></svg><div class="n"><span id="ns">0</span><s>/100</s></div><label>SERVERS</label></div>
+        <div class="ring"><svg viewBox="0 0 96 96"><circle class="tr" cx="48" cy="48" r="40"/><circle class="pr" id="rf" cx="48" cy="48" r="40"/></svg><div class="n"><span id="nf">0</span><s>/1000</s></div><label>FRIENDS</label></div>
+       </div>
+      </div>
+     </div>
+     <div class="card stats hv">
+      <div class="stat"><small>Version</small><b id="ver">1.0.0</b></div>
+      <div class="stat"><small>Commands used</small><b id="cmds">0</b></div>
+      <div class="stat"><small>Uptime</small><b id="up">00:00:00</b></div>
+     </div>
+     <div class="card">
+      <div class="tog"><span>Giveaway joiner</span><div class="sw" id="sg"></div></div>
+      <div class="tog"><span>Deleted message logger</span><div class="sw" id="sl"></div></div>
+     </div>
+    </div>
+    <div class="card nc">
+     <header><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5-6.7V4a2 2 0 1 0-4 0v.3A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>Notification Center
+      <button class="sweep" id="clear" title="Clear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3l-8 8M14 8l3 3M3 21l3-1 9-9-2-2-9 9zM7 17l2 2"/></svg></button>
+     </header>
+     <div class="list" id="list"><div class="empty">Nothing yet</div></div>
+    </div>
+   </div></section>
+
+   <section class="page" id="commands"><h1>Commands</h1><div class="acts">
+  <div class="card act hv"><div class="ah"><b>Ping</b><code data-c="ping"></code></div><p>Check your connection latency.</p><div class="ar"><button class="btn sm" data-run="ping">Run</button></div></div>
+  <div class="card act hv"><div class="ah"><b>Backup</b><code data-c="backup"></code></div><p>Save your friends and servers to backup.json.</p><div class="ar"><button class="btn sm" data-run="backup">Run</button></div></div>
+  <div class="card act hv"><div class="ah"><b>Purge</b><code data-c="purge 10"></code></div><p>Delete your last messages in a channel.</p>
+   <select id="pg"><option value="">Server…</option></select><select id="pc"><option value="">Channel…</option></select><input id="pn" type="number" value="10" min="1" placeholder="How many">
+   <div class="ar"><button class="btn sm" id="runpurge">Purge</button></div></div>
+  <div class="card act hv"><div class="ah"><b>AFK</b><code data-c="afk reason"></code></div><p>Auto-reply to DMs while you are away. Press again to turn off.</p><input id="ar" placeholder="Reason (optional)">
+   <div class="ar"><button class="btn sm" data-run="afk">Toggle AFK</button></div></div>
+  <div class="card act hv"><div class="ah"><b>Animate status</b><code data-c="animate a|b"></code></div><p>Cycle your custom status every 10 seconds.</p><input id="an" placeholder="text one|text two|text three">
+   <div class="ar"><button class="btn sm" id="anstart">Start</button><button class="btn sm ghost" id="anstop">Stop</button></div></div>
+  <div class="card act hv"><div class="ah"><b>Clone server</b><code data-c="clone id"></code></div><p>Copy roles and channels into a new server you own.</p><select id="cg"><option value="">Server…</option></select>
+   <div class="ar"><button class="btn sm" id="runclone">Clone</button></div></div>
+ </div></section>
+
+   <section class="page" id="scripts"><h1>Scripts</h1><div class="card sec">
+    <p class="note">Drop <b>.py</b> files into the scripts folder. Each file needs a <b>setup(bot)</b> function. Scripts load when you press Connect.</p>
+    <button class="btn" style="width:210px" onclick="api('open_scripts')">Open scripts folder</button></div></section>
+
+   <section class="page" id="settings"><h1>Settings</h1><div class="card sec">
+    <div class="f"><label>TOKEN</label><div class="in"><input id="token" type="password" spellcheck="false"><button class="eye" id="eye"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+    <div class="f"><label>COMMAND PREFIX</label><div class="in"><input id="prefix" spellcheck="false"></div></div>
+    <div class="f"><label>ALERT KEYWORDS (COMMA SEPARATED)</label><div class="in"><input id="keywords" spellcheck="false"></div></div>
+    <div class="f"><label>UPDATE REPO (OWNER/NAME ON GITHUB)</label><div class="in"><input id="repo" spellcheck="false" placeholder="yourname/heart"></div></div>
+    <button class="btn" style="width:140px" id="save">Save</button></div>
+    <div class="card sec" style="margin-top:14px"><div class="ah"><b>Updates</b><span id="uver" style="color:var(--dim)"></span></div>
+     <p class="note" id="ustat" style="margin:10px 0 14px">Check GitHub for a newer version.</p>
+     <div class="ar"><button class="btn sm" id="ucheck">Check for updates</button><button class="btn sm" id="uinst" style="display:none">Install update</button></div></div></section>
+  </main>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const demo=location.search.includes("demo");
+const api=(m,...a)=>window.pywebview?window.pywebview.api[m](...a):Promise.resolve(null);
+let t0=null,cfg={};
+const ICON={info:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 11v6M12 7v.01"/></svg>',
+ ok:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
+ warn:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg>',
+ del:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'};
+const LABEL={info:"&lt;3",ok:"Giveaway",warn:"Alert",del:"Logger"};
+const cur=()=>({token:$("token").value.trim(),prefix:$("prefix").value.trim()||".",keywords:$("keywords").value.trim(),repo:$("repo").value.trim()});
+// nav
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.p));
+function show(p){if(p==="commands")loadServers();document.querySelectorAll(".page").forEach(e=>e.classList.toggle("on",e.id===p));document.querySelectorAll("#nav button").forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
+$("toset").onclick=()=>show("settings");
+// ripple on buttons
+document.addEventListener("click",e=>{const b=e.target.closest(".btn");if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement("span");s.className="ripple";const d=Math.max(r.width,r.height);s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),600)});
+// menu actions: same commands as the chat prefix
+function prefixes(){document.querySelectorAll("code[data-c]").forEach(c=>c.textContent=(cfg.prefix||".")+c.dataset.c)}
+function run(name,args){api("action",name,args||{}).then(r=>toast(r&&r.error?r.error:"Running "+name+"…"))}
+document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>{const n=b.dataset.run,a={};if(n==="afk"&&$("ar").value.trim())a.reason=$("ar").value.trim();run(n,a)});
+function fill(sel,list,ph){sel.innerHTML=`<option value="">${ph}</option>`+list.map(x=>`<option value="${x.id}">${x.name.replace(/</g,"&lt;")}</option>`).join("")}
+function loadServers(){api("servers").then(l=>{l=l||[];const a=$("pg").value,b=$("cg").value;fill($("pg"),l,"Server…");fill($("cg"),l,"Server…");$("pg").value=a;$("cg").value=b})}
+$("pg").onchange=()=>$("pg").value?api("channels",$("pg").value).then(l=>fill($("pc"),l||[],"Channel…")):fill($("pc"),[],"Channel…");
+$("runpurge").onclick=()=>$("pc").value?run("purge",{channel_id:$("pc").value,n:+$("pn").value||10}):toast("Pick a server and channel");
+$("anstart").onclick=()=>$("an").value.trim()?run("animate",{texts:$("an").value.trim()}):toast("Type some status text first");
+$("anstop").onclick=()=>run("animate",{texts:"off"});
+$("runclone").onclick=()=>$("cg").value?run("clone",{guild_id:$("cg").value}):toast("Pick a server");
+// updates (GitHub releases)
+$("ucheck").onclick=()=>{$("ustat").textContent="Checking…";api("save",cur()).then(()=>api("check_update")).then(r=>{
+  if(r.error){$("ustat").textContent=r.error;return}
+  $("uinst").style.display=r.newer?"":"none";
+  $("ustat").textContent=r.newer?`Update available: ${r.latest} (you have ${r.current})`:`You're up to date (${r.current})`})};
+$("uinst").onclick=()=>{$("ustat").textContent="Downloading… the app will restart on its own";api("install_update").then(r=>{if(r&&r.error)$("ustat").textContent=r.error})};
+// count-up
+function count(el,to,ms=1100){const from=+el.textContent||0,s=performance.now();(function f(n){const k=Math.min((n-s)/ms,1),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(s)}
+function ring(id,v,max){$(id).style.strokeDashoffset=251.3*(1-Math.min(v/max,1))}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
+// toggles
+function sw(id,key){const e=$(id);e.onclick=()=>{e.classList.toggle("on");cfg[key]=e.classList.contains("on");api("set_toggle",key,cfg[key])}}
+sw("sg","giveaway");sw("sl","logger");
+$("eye").onclick=()=>{const i=$("token");i.type=i.type==="password"?"text":"password"};
+$("save").onclick=()=>{cfg.prefix=$("prefix").value.trim()||".";prefixes();api("save",cur()).then(()=>toast("Settings saved (prefix applies on next Connect)"))};
+$("conn").onclick=()=>{
+  if($("conn").dataset.on){api("disconnect");setConn(false);return}
+  api("connect",cur()).then(r=>{if(r&&r.error){toast(r.error);show("settings")}else{$("conn").textContent="Connecting…"}})};
+function setConn(on,name){const c=$("conn");c.dataset.on=on?"1":"";c.textContent=on?"Disconnect":"Connect";c.classList.toggle("live",on);
+  $("av").classList.toggle("on",on);$("pill").classList.toggle("on",on);$("pillt").textContent=on?"Connected":"Offline";$("stat").textContent=on?"Online":"Offline";
+  if(!on){t0=null;$("name").textContent="Not connected";$("tag").textContent="connect to see your account";$("uid").textContent="—";$("avimg").style.backgroundImage="";$("avimg").classList.add("logo");ring("rs",0,100);ring("rf",0,1000);$("ns").textContent=0;$("nf").textContent=0;$("up").textContent="00:00:00"}}
+// notifications
+function ago(ts){const s=Math.floor((Date.now()-ts)/1000);return s<5?"just now":s<60?s+" seconds ago":s<3600?Math.floor(s/60)+" min ago":Math.floor(s/3600)+" h ago"}
+function notify(text,kind="info"){
+  const l=$("list");const em=l.querySelector(".empty");if(em)em.remove();
+  const d=document.createElement("div");d.className="nt";d.dataset.ts=Date.now();
+  d.innerHTML=`<div class="t"><div class="ic ${kind}">${ICON[kind]}</div><p></p></div><footer><div><b class="ag">just now</b><small>${LABEL[kind]}</small></div><button class="cp" title="Copy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></footer>`;
+  d.querySelector("p").textContent=text;
+  d.querySelector(".cp").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(text);toast("Copied")};
+  l.prepend(d);while(l.children.length>30)l.lastChild.remove()}
+$("clear").onclick=()=>{const l=$("list");[...l.children].forEach((c,i)=>setTimeout(()=>{c.classList.add("out");setTimeout(()=>c.remove(),350)},i*50));setTimeout(()=>{if(!l.children.length)l.innerHTML='<div class="empty">Nothing yet</div>'},300+l.children.length*50)};
+setInterval(()=>{document.querySelectorAll(".nt").forEach(n=>n.querySelector(".ag").textContent=ago(+n.dataset.ts));
+  if(t0){const s=Math.floor((Date.now()-t0)/1000);$("up").textContent=[s/3600|0,s%3600/60|0,s%60].map(x=>String(x).padStart(2,"0")).join(":")}},1000);
+// events from python
+function handle(e){
+  if(e.t==="notify")notify(e.text,e.kind);
+  else if(e.t==="cmd")count($("cmds"),(+$("cmds").textContent||0)+1,300);
+  else if(e.t==="ready"){t0=Date.now();setConn(true);$("name").textContent=e.name;$("tag").textContent="signed in";$("uid").textContent=e.id;
+    if(e.avatar){$("avimg").classList.remove("logo");$("avimg").style.backgroundImage=`url(${e.avatar})`}
+    count($("ns"),e.servers);count($("nf"),e.friends);ring("rs",e.servers,100);ring("rf",e.friends,1000)}
+  else if(e.t==="stopped")setConn(false)}
+function poll(){api("poll").then(r=>{(r||[]).forEach(handle)})}
+function boot(info){
+  cfg=info.cfg;$("token").value=cfg.token||"";$("prefix").value=cfg.prefix||".";$("keywords").value=cfg.keywords||"";
+  $("repo").value=cfg.repo||"";$("uver").textContent="v"+info.version;$("sg").classList.toggle("on",!!cfg.giveaway);$("sl").classList.toggle("on",!!cfg.logger);$("ver").textContent=info.version;
+  prefixes();
+  notify("Welcome to <3. Add your token in Settings, then press Connect.","info");setInterval(poll,300)}
+if(demo){boot({cfg:{giveaway:true,logger:true,prefix:"."},version:"1.0.0",commands:[["help","Show commands"],["ping","Latency"],["purge N","Delete your last N messages"]]});
+  setTimeout(()=>{handle({t:"ready",name:"lyly#0001",id:"1068917349593391139",servers:15,friends:1});notify("You got pinged | Hey @Lyly, dm me quickly!","warn");notify("Giveaway joiner: Enabled","ok");notify("Invalid command. Please try again.","del")},600)}
+else window.addEventListener("pywebviewready",()=>api("init").then(boot));
+</script></body></html>

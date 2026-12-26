@@ -1,0 +1,16 @@
+# build output
+build/
+out/
+dist/
+app/
+latest/
+release/
+heart_build/
+*.spec
+Heart.zip
+# local user data (the token lives in lyly.json, never commit it)
+lyly.json
+backup.json
+deleted.log
+scripts/
+__pycache__/
