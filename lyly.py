@@ -171,7 +171,7 @@ def make_bot(cfg):
 
 import webview
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 DEFAULT_REPO = "4k1v1lol-alt/heart"  # "owner/name" of the GitHub repo that publishes releases; also editable in Settings
 
 
